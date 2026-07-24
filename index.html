@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificador de Aderibilidade — ARP por Grupo | IFMA/CLC-PROAD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F172A;--slate:#334155;--muted:#64748B;
+  --line:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF;
+  --blue:#0369A1;--blue-lt:#E0F2FE;--blue-bd:#BAE6FD;
+  --green:#15803D;--green-lt:#DCFCE7;--green-bd:#BBF7D0;
+  --red:#B91C1C;--red-lt:#FEF2F2;--red-bd:#FECACA;
+  --amber:#92400E;--amber-lt:#FFFBEB;--amber-bd:#FDE68A;
+  --purple:#5B21B6;--purple-lt:#EDE9FE;--purple-bd:#C4B5FD;
+  --radius:8px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.10);
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--navy);font-size:15px;line-height:1.6;min-height:100vh}
+
+.site-header{background:var(--navy);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-lg)}
+.site-header .logo{width:42px;height:42px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.site-header .logo svg{width:24px;height:24px;fill:#fff}
+.site-header h1{font-size:16px;font-weight:600;line-height:1.2}
+.site-header p{font-size:12px;color:#94A3B8;margin-top:2px}
+
+.main{max-width:800px;margin:0 auto;padding:32px 16px 64px}
+
+.intro-card{background:var(--blue-lt);border:1px solid var(--blue-bd);border-radius:12px;padding:16px 20px;margin-bottom:28px;display:flex;gap:14px;align-items:flex-start}
+.intro-card h2{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:4px}
+.intro-card p{font-size:13px;color:var(--slate);line-height:1.5}
+
+.section-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:28px 0 12px;display:flex;align-items:center;gap:8px}
+
+.card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow)}
+
+/* API KEY */
+.field-group{display:flex;flex-direction:column;gap:5px}
+.field-group label{font-size:12px;font-weight:500;color:var(--slate)}
+.field-group input,.field-group select{border:1px solid var(--line);border-radius:var(--radius);padding:8px 11px;font-size:14px;font-family:inherit;color:var(--navy);background:var(--white);transition:border-color .15s,box-shadow .15s;width:100%}
+.field-group input:focus,.field-group select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(3,105,161,.12)}
+.field-group input::placeholder{color:#CBD5E1}
+.field-group input.auto-filled{background:#f0fdf4;border-color:var(--green-bd);color:var(--green)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:560px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* UPLOAD DUPLO */
+.uploads-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.uploads-grid{grid-template-columns:1fr}}
+
+.upload-block{border-radius:12px;padding:16px;border:1px solid}
+.upload-block.relatorio{border-color:var(--red-bd);background:var(--red-lt)}
+.upload-block.arp{border-color:var(--purple-bd);background:var(--purple-lt)}
+
+.upload-block-title{font-size:13px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.upload-block.relatorio .upload-block-title{color:var(--red)}
+.upload-block.arp .upload-block-title{color:var(--purple)}
+.upload-block-sub{font-size:11px;margin-bottom:10px;line-height:1.4}
+.upload-block.relatorio .upload-block-sub{color:var(--red)}
+.upload-block.arp .upload-block-sub{color:var(--purple)}
+
+.upload-zone{border:2px dashed;border-radius:var(--radius);padding:16px 12px;text-align:center;cursor:pointer;transition:background .2s;position:relative;background:rgba(255,255,255,.6)}
+.upload-block.relatorio .upload-zone{border-color:var(--red-bd)}
+.upload-block.relatorio .upload-zone:hover{background:rgba(255,255,255,.9)}
+.upload-block.arp .upload-zone{border-color:var(--purple-bd)}
+.upload-block.arp .upload-zone:hover{background:rgba(255,255,255,.9)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-zone .uz-icon{font-size:24px;display:block;margin-bottom:6px}
+.upload-zone p{font-size:12px;color:var(--muted);line-height:1.4}
+.upload-zone .file-name{font-size:11px;font-weight:500;margin-top:6px;padding:4px 8px;border-radius:var(--radius);display:inline-block}
+.upload-block.relatorio .upload-zone .file-name{background:var(--red-lt);color:var(--red);border:1px solid var(--red-bd)}
+.upload-block.arp .upload-zone .file-name{background:var(--purple-lt);color:var(--purple);border:1px solid var(--purple-bd)}
+
+.btn-ler{width:100%;margin-top:10px;padding:8px 12px;font-size:12px;font-weight:500;border-radius:var(--radius);cursor:pointer;border:none;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .15s}
+.btn-ler:disabled{opacity:.4;cursor:not-allowed}
+.upload-block.relatorio .btn-ler{background:var(--red);color:#fff}
+.upload-block.relatorio .btn-ler:not(:disabled):hover{opacity:.88}
+.upload-block.arp .btn-ler{background:var(--purple);color:#fff}
+.upload-block.arp .btn-ler:not(:disabled):hover{opacity:.88}
+
+.progress-wrap{background:var(--line);border-radius:20px;height:4px;overflow:hidden;margin-top:8px}
+.progress-bar{height:100%;border-radius:20px;transition:width .4s ease;width:0%}
+.upload-block.relatorio .progress-bar{background:var(--red)}
+.upload-block.arp .progress-bar{background:var(--purple)}
+.progress-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+
+.leitura-result{margin-top:10px;font-size:12px;border-radius:var(--radius);padding:8px 10px;line-height:1.5}
+.upload-block.relatorio .leitura-result{background:rgba(255,255,255,.8);border:1px solid var(--red-bd);color:var(--red)}
+.upload-block.arp .leitura-result{background:rgba(255,255,255,.8);border:1px solid var(--purple-bd);color:var(--purple)}
+
+/* BADGE */
+.badge-auto{display:inline-flex;align-items:center;gap:4px;background:var(--green-lt);border:1px solid var(--green-bd);color:var(--green);font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;margin-left:6px}
+
+/* STEP */
+.step-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.step-num{width:26px;height:26px;background:var(--blue-lt);color:var(--blue);border-radius:50%;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-header .txt h3{font-size:14px;font-weight:600;color:var(--navy);line-height:1.3}
+.step-header .txt p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+
+/* RADIO */
+.radio-group{display:flex;flex-direction:column;gap:8px}
+.radio-opt{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+.radio-opt:hover{border-color:#93C5FD;background:#F0F9FF}
+.radio-opt.selected{border-color:var(--blue);background:var(--blue-lt)}
+.radio-opt.ia-suggested{border-color:#10b981;background:#f0fdf4}
+.radio-opt input[type=radio]{margin-top:3px;flex-shrink:0;accent-color:var(--blue);cursor:pointer}
+.radio-opt .opt-body{flex:1}
+.radio-opt .opt-label{font-size:14px;font-weight:500;color:var(--navy);display:block;line-height:1.3}
+.radio-opt .opt-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;display:block}
+.radio-opt.selected .opt-label{color:var(--blue)}
+.ia-tag{font-size:10px;font-weight:600;background:var(--green-lt);border:1px solid var(--green-bd);color:var(--green);padding:1px 6px;border-radius:20px;margin-left:6px;vertical-align:middle}
+
+/* INLINE ALERT */
+.inline-alert{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:var(--radius);font-size:12.5px;line-height:1.5;margin-top:10px}
+.inline-alert.danger{background:var(--red-lt);border:1px solid var(--red-bd);color:var(--red)}
+.inline-alert.warning{background:var(--amber-lt);border:1px solid var(--amber-bd);color:var(--amber)}
+.inline-alert.info{background:var(--blue-lt);border:1px solid var(--blue-bd);color:var(--blue)}
+.inline-alert.success{background:var(--green-lt);border:1px solid var(--green-bd);color:var(--green)}
+
+/* BOTÕES */
+.btn-bar{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:var(--radius);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;transition:opacity .15s,background .15s;border:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:not(:disabled):hover{opacity:.88}
+.btn-outline{background:transparent;border:1px solid var(--line);color:var(--slate)}
+.btn-outline:hover{background:var(--bg)}
+
+/* RESULTADO */
+#resultado{display:none}
+.result-card{border-radius:12px;padding:22px 24px;border:1.5px solid;margin-bottom:16px}
+.result-card.verde{background:var(--green-lt);border-color:var(--green-bd)}
+.result-card.vermelho{background:var(--red-lt);border-color:var(--red-bd)}
+.result-card.amarelo{background:var(--amber-lt);border-color:var(--amber-bd)}
+.result-card .r-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.result-card .r-icon{font-size:24px;flex-shrink:0;line-height:1}
+.result-card .r-title{font-size:16px;font-weight:600;line-height:1.3}
+.result-card.verde .r-title{color:var(--green)}
+.result-card.vermelho .r-title{color:var(--red)}
+.result-card.amarelo .r-title{color:var(--amber)}
+.result-card .r-body{font-size:13.5px;line-height:1.65;color:var(--slate)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;border:1px solid}
+.chip.danger{background:var(--red-lt);border-color:var(--red-bd);color:var(--red)}
+.chip.success{background:var(--green-lt);border-color:var(--green-bd);color:var(--green)}
+.chip.warning{background:var(--amber-lt);border-color:var(--amber-bd);color:var(--amber)}
+.chip.info{background:var(--blue-lt);border-color:var(--blue-bd);color:var(--blue)}
+.fundamentos{margin-top:14px}
+.fundamentos h4{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.fund-item{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:9px 13px;margin-bottom:6px;font-size:12.5px;line-height:1.5}
+.fund-item strong{color:var(--navy);display:block;font-weight:600;margin-bottom:2px}
+.fund-item span{color:var(--slate)}
+
+/* RELATÓRIO */
+.relatorio-card{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.relatorio-header{background:var(--navy);color:#fff;padding:14px 20px;font-size:13px;font-weight:600}
+.relatorio-body{padding:18px 20px}
+.rel-table{width:100%;border-collapse:collapse;font-size:13px}
+.rel-table td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.rel-table td:first-child{color:var(--muted);width:46%;font-size:12px}
+.rel-table td:last-child{font-weight:500;color:var(--navy)}
+.rel-table tr:last-child td{border-bottom:none}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+
+hr.div{border:none;border-top:1px solid var(--line);margin:16px 0}
+
+.site-footer{text-align:center;font-size:11px;color:var(--muted);padding:20px;border-top:1px solid var(--line);margin-top:40px}
+
+/* print via janela dedicada — ver função imprimirResultado() */
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+  </div>
+  <div>
+    <h1>Verificador de Aderibilidade — ARP por Grupo (Carona)</h1>
+    <p>IFMA · CLC/PROAD · Lei 14.133/2021 · Acórdãos TCU 1650/2020-Plenário e 1347/2018-Plenário</p>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="intro-card">
+    <div style="font-size:22px;flex-shrink:0;margin-top:2px">⚖️</div>
+    <div>
+      <h2>Como usar este verificador</h2>
+      <p>Faça upload dos documentos nas seções abaixo para preenchimento automático. O <strong>Relatório de Julgamento por item</strong> é o documento crítico — responde as perguntas 1 e 2 automaticamente. A <strong>ARP</strong> é opcional e apenas preenche os dados de identificação.</p>
+    </div>
+  </div>
+
+  <!-- ══ CHAVE DE API ══ -->
+  <div class="section-label">Configuração da IA</div>
+  <div class="card">
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field-group">
+        <label>Chave de API Google Gemini <span style="color:var(--muted);font-weight:400;">(gratuita em aistudio.google.com)</span></label>
+        <input type="password" id="api-key" placeholder="AIza..." autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label>Modelo <span id="modelo-status" style="color:var(--muted);font-weight:400;font-size:11px"></span></label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="gemini-model" style="flex:1">
+            <option value="">— clique em Detectar —</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+            <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+          </select>
+          <button onclick="detectarModelos()" id="btn-detectar" style="white-space:nowrap;padding:8px 12px;font-size:12px;font-weight:500;border-radius:var(--radius);cursor:pointer;border:1px solid var(--blue);color:var(--blue);background:var(--blue-lt);font-family:inherit;flex-shrink:0">
+            🔍 Detectar
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="inline-alert info">
+      <span>🔒</span>
+      <span>A chave fica apenas na memória do navegador e vai somente para a API do Google. Obtenha gratuitamente em <strong>aistudio.google.com/apikey</strong>. Se aparecer erro de modelo não encontrado, tente outro da lista.</span>
+    </div>
+  </div>
+
+  <!-- ══ UPLOADS DUPLOS ══ -->
+  <div class="section-label">
+    Leitura automática — upload de documentos
+    <span id="badge-auto-rel" class="badge-auto" style="display:none">✦ Relatório lido</span>
+    <span id="badge-auto-arp" class="badge-auto" style="display:none">✦ ARP lida</span>
+  </div>
+
+  <div class="uploads-grid">
+
+    <!-- BLOCO 1: Relatório de Julgamento por Item -->
+    <div class="upload-block relatorio">
+      <div class="upload-block-title">🔴 Relatório de julgamento por item</div>
+      <div class="upload-block-sub">Documento CRÍTICO — responde automaticamente as perguntas 1 e 2. Obtido no ComprasGov/PNCP: Consulta Pública → Pregão → aba do item pretendido → "Relatório de Julgamento".</div>
+
+      <div class="upload-zone" id="uz-rel"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event,'rel')">
+        <input type="file" id="file-rel" accept=".pdf" onchange="handleFile(this.files[0],'rel')">
+        <span class="uz-icon">📄</span>
+        <p id="uz-rel-txt">Arraste o PDF aqui ou clique<br><span style="font-size:10px;color:var(--muted)">relatorio-julg-hab-...item-N.pdf</span></p>
+        <div id="fn-rel" class="file-name" style="display:none"></div>
+      </div>
+
+      <div id="prog-rel-wrap" style="display:none;margin-top:8px">
+        <div class="progress-wrap"><div class="progress-bar" id="prog-rel"></div></div>
+        <p class="progress-lbl" id="prog-rel-lbl"></p>
+      </div>
+
+      <button class="btn-ler" id="btn-ler-rel" onclick="lerDocumento('rel')" disabled>
+        🤖 Ler com IA — extrair lances
+      </button>
+      <div id="res-rel" class="leitura-result" style="display:none"></div>
+    </div>
+
+    <!-- BLOCO 2: ARP -->
+    <div class="upload-block arp">
+      <div class="upload-block-title">🟣 Ata de Registro de Preços</div>
+      <div class="upload-block-sub">Opcional — preenche automaticamente os campos de identificação (ARP nº, UASG, objeto, grupo, itens). Obtida no PNCP → Contratos → Ata de Registro de Preços.</div>
+
+      <div class="upload-zone" id="uz-arp"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event,'arp')">
+        <input type="file" id="file-arp" accept=".pdf" onchange="handleFile(this.files[0],'arp')">
+        <span class="uz-icon">📋</span>
+        <p id="uz-arp-txt">Arraste o PDF aqui ou clique<br><span style="font-size:10px;color:var(--muted)">ARP-nº-XX-XXXX.pdf</span></p>
+        <div id="fn-arp" class="file-name" style="display:none"></div>
+      </div>
+
+      <div id="prog-arp-wrap" style="display:none;margin-top:8px">
+        <div class="progress-wrap"><div class="progress-bar" id="prog-arp"></div></div>
+        <p class="progress-lbl" id="prog-arp-lbl"></p>
+      </div>
+
+      <button class="btn-ler" id="btn-ler-arp" onclick="lerDocumento('arp')" disabled>
+        🤖 Ler com IA — extrair dados
+      </button>
+      <div id="res-arp" class="leitura-result" style="display:none"></div>
+    </div>
+
+  </div><!-- /uploads-grid -->
+
+  <!-- ══ DADOS DO PROCESSO ══ -->
+  <div class="section-label">Dados do processo <span id="badge-dados" class="badge-auto" style="display:none">✦ preenchido pela IA</span></div>
+  <div class="card">
+    <div class="step-header">
+      <div style="width:26px;height:26px;background:#F1F5F9;color:#64748B;border-radius:50%;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">0</div>
+      <div class="txt"><h3>Identificação da ARP e do processo</h3><p>Preenchido automaticamente ao ler os PDFs, ou manualmente.</p></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field-group"><label>Processo SEI / NUP do IFMA</label><input type="text" id="d_processo" placeholder="23249.000000/2026-00"></div>
+      <div class="field-group"><label>Objeto da contratação</label><input type="text" id="d_objeto" placeholder="Ex.: Licenças Adobe Creative Cloud…"></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field-group"><label>ARP nº</label><input type="text" id="d_arp" placeholder="40/2024"></div>
+      <div class="field-group"><label>Pregão / Modalidade de origem</label><input type="text" id="d_pregao" placeholder="90001/2024" onblur="this.value=normalizarPregao(this.value)||this.value" oninput="this.value=this.value.replace(/[^0-9\/]/g,'')"></div>
+      <div class="field-group"><label>UASG Gerenciadora</label><input type="text" id="d_uasg" placeholder="201057"></div>
+    </div>
+    <div class="grid-3">
+      <div class="field-group"><label>Órgão gerenciador</label><input type="text" id="d_gerenciador" placeholder="MGI / Ministério…"></div>
+      <div class="field-group"><label>Grupo / Lote</label><input type="text" id="d_grupo" placeholder="Grupo 2 ou só: 2" onblur="this.value=normalizarGrupo(this.value)||this.value"></div>
+      <div class="field-group"><label>Item pretendido (isolado)</label><input type="text" id="d_item" placeholder="Item 6 ou só: 6" onblur="this.value=normalizarItem(this.value)||this.value"></div>
+    </div>
+  </div>
+
+  <!-- ══ VERIFICAÇÃO JURÍDICA ══ -->
+  <div class="section-label">Verificação jurídica</div>
+
+  <!-- Q1 -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div class="txt">
+        <h3>Estrutura da licitação original</h3>
+        <p>O pregão foi julgado por preço global de grupo (lote) ou por item unitário? <span id="q1-ia-note" style="display:none" class="ia-tag">✦ sugerido pela IA</span></p>
+      </div>
+    </div>
+    <div class="radio-group" id="q1">
+      <label class="radio-opt" onclick="sel('q1','grupo',this)">
+        <input type="radio" name="q1" value="grupo">
+        <div class="opt-body"><span class="opt-label">Julgado por preço global de grupo / lote</span><span class="opt-sub">O adjudicatário venceu pelo somatório do grupo — sem adjudicação por item isolado.</span></div>
+      </label>
+      <label class="radio-opt" onclick="sel('q1','item',this)">
+        <input type="radio" name="q1" value="item">
+        <div class="opt-body"><span class="opt-label">Julgado por item unitário (item a item)</span><span class="opt-sub">Cada item teve disputa e adjudicação independente na licitação de origem.</span></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div class="txt">
+        <h3>Posição do vencedor no item pretendido</h3>
+        <p>O preço unitário do vencedor do grupo foi o <strong>menor lance válido</strong> no item que você quer aderir? <span id="q2-ia-note" style="display:none" class="ia-tag">✦ sugerido pela IA</span></p>
+      </div>
+    </div>
+    <div id="q2-alerta-ia" style="display:none" class="inline-alert danger" style="margin-bottom:10px"></div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.5">⚠️ Verifique a <strong>ata de julgamento</strong> (Relatório por item): houve proposta válida com valor inferior para o item pretendido?</p>
+    <div class="radio-group" id="q2">
+      <label class="radio-opt" onclick="sel('q2','menor',this)">
+        <input type="radio" name="q2" value="menor">
+        <div class="opt-body"><span class="opt-label">Sim — o vencedor do grupo também ofertou o menor preço unitário no item</span><span class="opt-sub">Não existe proposta válida com valor inferior para o item pretendido.</span></div>
+      </label>
+      <label class="radio-opt" onclick="sel('q2','existe',this)">
+        <input type="radio" name="q2" value="existe">
+        <div class="opt-body"><span class="opt-label">Não — existe proposta válida com valor inferior para o item</span><span class="opt-sub">Outro licitante ofertou preço menor no item, mas perdeu pelo global do grupo.</span></div>
+      </label>
+      <label class="radio-opt" onclick="sel('q2','naosei',this)">
+        <input type="radio" name="q2" value="naosei">
+        <div class="opt-body"><span class="opt-label">Não verifiquei — não tenho acesso ao relatório de julgamento do item</span><span class="opt-sub">Faça o upload do Relatório de Julgamento acima para resposta automática.</span></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div class="txt"><h3>Compatibilidade de preços com o mercado</h3><p>O preço registrado na ARP é compatível com os praticados atualmente no mercado? (art. 86, §2º, II — Lei 14.133/2021)</p></div>
+    </div>
+    <div class="radio-group" id="q3">
+      <label class="radio-opt" onclick="sel('q3','sim',this)">
+        <input type="radio" name="q3" value="sim">
+        <div class="opt-body"><span class="opt-label">Sim — pesquisa de preços formalizada confirma vantajosidade</span><span class="opt-sub">Há pesquisa nos autos comprovando que o preço da ARP é igual ou inferior ao de mercado.</span></div>
+      </label>
+      <label class="radio-opt" onclick="sel('q3','nao',this)">
+        <input type="radio" name="q3" value="nao">
+        <div class="opt-body"><span class="opt-label">Não — preço da ARP está acima do mercado atual</span><span class="opt-sub">Cotações ou pesquisa indicam sobrepreço relativo no item pretendido.</span></div>
+      </label>
+      <label class="radio-opt" onclick="sel('q3','pendente',this)">
+        <input type="radio" name="q3" value="pendente">
+        <div class="opt-body"><span class="opt-label">Pesquisa de preços ainda não foi realizada</span><span class="opt-sub">Não há demonstração formal de vantajosidade nos autos ainda.</span></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div class="txt"><h3>Autorização do gerenciador e saldo disponível</h3><p>A adesão possui autorização do órgão gerenciador e respeita os limites de quantidade?</p></div>
+    </div>
+    <div class="radio-group" id="q4">
+      <label class="radio-opt" onclick="sel('q4','sim',this)">
+        <input type="radio" name="q4" value="sim">
+        <div class="opt-body"><span class="opt-label">Sim — autorização obtida e saldo confirmado</span><span class="opt-sub">O gerenciador autorizou e o saldo da ARP é suficiente.</span></div>
+      </label>
+      <label class="radio-opt" onclick="sel('q4','nao',this)">
+        <input type="radio" name="q4" value="nao">
+        <div class="opt-body"><span class="opt-label">Não — autorização negada ou saldo esgotado</span><span class="opt-sub">O gerenciador indeferiu ou o saldo disponível é insuficiente.</span></div>
+      </label>
+      <label class="radio-opt" onclick="sel('q4','pendente',this)">
+        <input type="radio" name="q4" value="pendente">
+        <div class="opt-body"><span class="opt-label">Consulta ao gerenciador ainda pendente</span><span class="opt-sub">A consulta formal ainda não foi realizada ou aguarda resposta.</span></div>
+      </label>
+    </div>
+  </div>
+
+  <div class="btn-bar no-print">
+    <button class="btn btn-primary" id="btn-analisar" onclick="analisar()" disabled>⚖️ Analisar aderibilidade</button>
+    <button class="btn btn-outline" onclick="resetar()">🔄 Limpar tudo</button>
+  </div>
+
+  <!-- ══ RESULTADO ══ -->
+  <div id="resultado">
+    <div class="section-label" style="margin-top:32px">Resultado da análise</div>
+
+    <!-- Área isolada para impressão -->
+    <div id="print-area">
+      <!-- Cabeçalho institucional — visível só no PDF -->
+      <div id="print-header" style="display:none;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #0F172A">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:36px;height:36px;background:#0369A1;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#0F172A">Verificador de Aderibilidade — ARP por Grupo (Carona)</div>
+            <div style="font-size:11px;color:#64748B">IFMA · Coordenadoria de Licitações e Compras — CLC/PROAD · Lei 14.133/2021 · Acórdãos TCU 1650/2020 e 1347/2018</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="result-card-area"></div>
+      <div id="relatorio-area" style="margin-top:16px"></div>
+
+      <!-- Rodapé do PDF -->
+      <div id="print-rodape" style="display:none"></div>
+    </div>
+
+    <div class="btn-bar no-print" style="margin-top:16px">
+      <button class="btn btn-outline" onclick="imprimirResultado()">🖨️ Imprimir / salvar PDF</button>
+      <button class="btn btn-outline" onclick="resetar()">🔄 Nova análise</button>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  Instituto Federal do Maranhão — IFMA · CLC/PROAD · Lei 14.133/2021 · Jurisprudência TCU<br>
+  <span id="footer-data"></span>
+</footer>
+
+<script>
+// ── Imprimir apenas o resultado — iframe oculto ──
+function imprimirResultado(){
+  const agora = new Date().toLocaleString('pt-BR');
+  const cardHTML = document.getElementById('result-card-area').innerHTML;
+  const relHTML  = document.getElementById('relatorio-area').innerHTML;
+
+  const estilos = `
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,sans-serif;background:#fff;color:#0F172A;font-size:14px;line-height:1.6;padding:32px 40px}
+    .ph{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #0F172A}
+    .ph-logo{width:36px;height:36px;background:#0369A1;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ph-logo svg{width:20px;height:20px;fill:#fff}
+    .ph h1{font-size:13px;font-weight:700;color:#0F172A;line-height:1.3}
+    .ph p{font-size:10px;color:#64748B;margin-top:2px}
+    .result-card{border-radius:10px;padding:18px 20px;border:1.5px solid;margin-bottom:14px;page-break-inside:avoid}
+    .result-card.verde{background:#DCFCE7;border-color:#BBF7D0}
+    .result-card.vermelho{background:#FEF2F2;border-color:#FECACA}
+    .result-card.amarelo{background:#FFFBEB;border-color:#FDE68A}
+    .r-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+    .r-icon{font-size:20px;flex-shrink:0;line-height:1}
+    .r-title{font-size:15px;font-weight:600;line-height:1.3}
+    .verde .r-title{color:#15803D}.vermelho .r-title{color:#B91C1C}.amarelo .r-title{color:#92400E}
+    .r-body{font-size:13px;line-height:1.65;color:#334155}
+    .chip-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+    .chip{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;border:1px solid}
+    .chip.danger{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+    .chip.success{background:#DCFCE7;border-color:#BBF7D0;color:#15803D}
+    .chip.warning{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+    .chip.info{background:#E0F2FE;border-color:#BAE6FD;color:#0369A1}
+    .fundamentos{margin-top:12px}
+    .fundamentos h4{font-size:10px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+    .fund-item{background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:7px 10px;margin-bottom:5px;font-size:11px;line-height:1.5}
+    .fund-item strong{color:#0F172A;display:block;font-weight:600;margin-bottom:2px}
+    .fund-item span{color:#334155}
+    .relatorio-card{background:#fff;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;page-break-inside:avoid}
+    .relatorio-header{background:#0F172A;color:#fff;padding:12px 16px;font-size:12px;font-weight:600}
+    .relatorio-body{padding:14px 16px}
+    .rel-table{width:100%;border-collapse:collapse;font-size:12px}
+    .rel-table td{padding:6px 0;border-bottom:1px solid #E2E8F0;vertical-align:top}
+    .rel-table td:first-child{color:#64748B;width:46%;font-size:11px}
+    .rel-table td:last-child{font-weight:500;color:#0F172A}
+    .rel-table tr:last-child td{border-bottom:none}
+    hr.div{border:none;border-top:1px solid #E2E8F0;margin:12px 0}
+    .pf{margin-top:16px;font-size:10px;color:#64748B;border-top:1px solid #E2E8F0;padding-top:8px}
+    .btn-bar{display:none!important}
+  `;
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Resultado — Verificador ARP</title>
+<style>${estilos}</style></head>
+<body>
+<div class="ph">
+  <div class="ph-logo"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div>
+  <div><h1>Verificador de Aderibilidade — ARP por Grupo (Carona)</h1>
+  <p>IFMA · CLC/PROAD · Lei 14.133/2021 · Acórdãos TCU 1650/2020 e 1347/2018-Plenário</p></div>
+</div>
+${cardHTML}
+<div style="margin-top:14px">${relHTML}</div>
+<div class="pf">Gerado em ${agora} · Documento informativo — não substitui análise jurídica formal.</div>
+</body></html>`;
+
+  // Criar iframe oculto, injetar HTML e disparar print() dentro dele
+  const iframe = document.createElement('iframe');
+  iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none';
+  document.body.appendChild(iframe);
+
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(html);
+  iframe.contentDocument.close();
+
+  // Aguardar carregamento da fonte antes de imprimir
+  iframe.onload = function(){
+    setTimeout(function(){
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      // Remover iframe após impressão
+      setTimeout(function(){ document.body.removeChild(iframe); }, 2000);
+    }, 400);
+  };
+}
+
+// ── Detectar modelos disponíveis ──
+async function detectarModelos(){
+  const apiKey = document.getElementById('api-key').value.trim();
+  if(!apiKey){ alert('Informe a chave de API antes de detectar os modelos.'); return; }
+
+  const btn = document.getElementById('btn-detectar');
+  const status = document.getElementById('modelo-status');
+  btn.disabled = true;
+  btn.textContent = '⏳ Buscando…';
+  status.textContent = '';
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}&pageSize=100`);
+    if(!res.ok){ const e=await res.json(); throw new Error(e.error?.message||'Erro '+res.status); }
+    const data = await res.json();
+
+    // Filtrar apenas modelos que suportam generateContent e têm "gemini" no nome
+    const modelos = (data.models||[])
+      .filter(m => m.supportedGenerationMethods?.includes('generateContent') && m.name.includes('gemini'))
+      .map(m => ({
+        id: m.name.replace('models/',''),
+        label: m.displayName || m.name.replace('models/','')
+      }))
+      .sort((a,b) => a.id.localeCompare(b.id));
+
+    if(!modelos.length){ throw new Error('Nenhum modelo com generateContent encontrado.'); }
+
+    const sel = document.getElementById('gemini-model');
+    sel.innerHTML = '';
+
+    // Agrupar por família
+    const grupos = {};
+    modelos.forEach(m => {
+      let grupo = 'Outros';
+      if(m.id.includes('2.5'))      grupo = 'Gemini 2.5';
+      else if(m.id.includes('2.0')) grupo = 'Gemini 2.0';
+      else if(m.id.includes('1.5')) grupo = 'Gemini 1.5';
+      else if(m.id.includes('1.0')) grupo = 'Gemini 1.0';
+      if(!grupos[grupo]) grupos[grupo] = [];
+      grupos[grupo].push(m);
+    });
+
+    // Ordem preferencial dos grupos
+    const ordemGrupos = ['Gemini 2.5','Gemini 2.0','Gemini 1.5','Gemini 1.0','Outros'];
+    ordemGrupos.forEach(g => {
+      if(!grupos[g]) return;
+      const og = document.createElement('optgroup');
+      og.label = g;
+      grupos[g].forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.id;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+
+    // Selecionar automaticamente o melhor disponível
+    const preferencia = ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-pro'];
+    for(const pref of preferencia){
+      const opt = [...sel.options].find(o => o.value.startsWith(pref));
+      if(opt){ sel.value = opt.value; break; }
+    }
+
+    status.textContent = `(${modelos.length} modelos encontrados)`;
+    status.style.color = 'var(--green)';
+
+  } catch(err){
+    status.textContent = '❌ '+err.message;
+    status.style.color = 'var(--red)';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔍 Detectar';
+  }
+}
+
+// ── Estado global ──
+const R = {q1:null,q2:null,q3:null,q4:null};
+const pdfs = {rel:null, arp:null};
+let q2_confirmada_por_ia = false; // true somente quando a IA leu o relatório e confirmou Q2
+
+document.getElementById('footer-data').textContent =
+  'Gerado em: ' + new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+
+// ── Upload handlers ──
+function handleDrop(e,tipo){
+  e.preventDefault();
+  document.getElementById('uz-'+tipo).classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if(f && f.type==='application/pdf') handleFile(f,tipo);
+  else alert('Selecione um arquivo PDF.');
+}
+
+function handleFile(file,tipo){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    pdfs[tipo] = e.target.result.split(',')[1];
+    const badge = document.getElementById('fn-'+tipo);
+    badge.textContent = '📄 '+file.name;
+    badge.style.display = 'inline-block';
+    document.getElementById('btn-ler-'+tipo).disabled = false;
+    document.getElementById('res-'+tipo).style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Progresso ──
+function setProg(tipo,pct,lbl){
+  document.getElementById('prog-'+tipo).style.width = pct+'%';
+  document.getElementById('prog-'+tipo+'-lbl').textContent = lbl;
+}
+
+// ── PROMPTS ESPECÍFICOS POR TIPO DE DOCUMENTO ──
+const PROMPT_REL = `Você é especialista em licitações públicas brasileiras (Lei 14.133/2021).
+Analise este Relatório de Julgamento por Item de pregão eletrônico com MUITA ATENÇÃO e extraia as informações abaixo em JSON puro.
+
+INSTRUÇÕES CRÍTICAS PARA EXTRAÇÃO:
+
+1. "grupo_numero": Procure em TODO o documento por menções a "Grupo", "Lote", "Grupo 1", "Grupo 2", etc. Verifique:
+   - O título ou cabeçalho do item (ex: "Item 6 - Grupo 2")
+   - O nome do arquivo (ex: "item-6-grupo-2")
+   - Mensagens do chat da compra (ex: "grupos 2 e 4")
+   - Qualquer menção a grupo/lote associada ao item analisado
+   - Se o item faz parte de um grupo, informe o número (ex: "2"). Se não encontrar, informe null.
+
+2. "julgamento_tipo": Se o item foi julgado como parte de um grupo pelo preço GLOBAL (somatório), responda "grupo". Se cada item teve disputa independente, responda "item". Procure por: critério de julgamento "preço global", "grupo", "lote", ou adjudicação conjunta de múltiplos itens.
+
+3. "proposta_menor_valida": Compare TODOS os lances/propostas VÁLIDOS (não desclassificados) com o lance do vencedor NESTE item específico. Se qualquer outro licitante válido teve valor UNITÁRIO menor que o vencedor neste item, retorne true — mesmo que esse licitante tenha perdido no total do grupo.
+
+4. "vencedor_lance_item": Use o lance FINAL (último lance registrado) do adjudicado para este item, não o valor da proposta original.
+
+Retorne este JSON:
+{
+  "pregao": "número do pregão (ex: Pregão 90001/2024)",
+  "uasg": "código UASG (apenas números)",
+  "orgao_gerenciador": "nome do órgão gerenciador",
+  "objeto": "objeto licitado resumido em uma linha",
+  "item_numero": "número do item (apenas o número, ex: 6)",
+  "item_descricao": "descrição completa do item",
+  "julgamento_tipo": "grupo" ou "item",
+  "grupo_numero": "número do grupo ao qual o item pertence (ex: 2), ou null se não encontrado",
+  "vencedor_nome": "razão social do licitante adjudicado",
+  "vencedor_cnpj": "CNPJ do vencedor (com pontuação)",
+  "vencedor_lance_item": número decimal com o valor unitário do lance final do vencedor (ex: 6400.00),
+  "proposta_menor_valida": true ou false,
+  "proposta_menor_nome": "nome do licitante com proposta válida inferior (ou null)",
+  "proposta_menor_valor": número decimal com o valor inferior encontrado (ou null),
+  "proposta_menor_situacao": "situação dessa proposta (ex: não adjudicada — perdeu no global do grupo)",
+  "todas_propostas": [
+    {"fornecedor": "nome completo", "cnpj": "cnpj", "valor_unitario": 0.00, "situacao": "adjudicada|não adjudicada|desclassificada"}
+  ],
+  "observacoes": "observações relevantes para fins de adesão (máx. 2 linhas)"
+}
+
+Responda SOMENTE com o JSON puro e válido, sem bloco de código markdown, sem aspas externas, sem texto antes ou depois.`;
+
+const PROMPT_ARP = `Você é especialista em licitações públicas brasileiras (Lei 14.133/2021).
+Analise esta Ata de Registro de Preços e extraia os dados de identificação em JSON puro (sem blocos de código, sem texto antes ou depois — apenas o JSON).
+
+{
+  "processo": "número do processo administrativo ou SEI",
+  "objeto": "descrição resumida do objeto",
+  "arp": "número da ARP (ex: 40/2024)",
+  "pregao": "número do pregão de origem",
+  "uasg": "código UASG do gerenciador",
+  "gerenciador": "nome do órgão gerenciador",
+  "grupos": [
+    {
+      "grupo": "ex: Grupo 1",
+      "itens": ["Item 1 — descrição", "Item 2 — descrição"]
+    }
+  ],
+  "vencedor_nome": "nome da empresa vencedora registrada na ARP",
+  "vencedor_cnpj": "CNPJ",
+  "vigencia": "prazo de vigência da ARP",
+  "observacoes": "observações relevantes (ex: cláusula 11.2 sobre adjudicação por grupo)"
+}
+
+Responda SOMENTE com o JSON puro e válido, sem bloco de código markdown, sem aspas externas, sem texto antes ou depois.`;
+
+// ── Leitura IA ──
+async function lerDocumento(tipo){
+  const apiKey = document.getElementById('api-key').value.trim();
+  if(!apiKey){ alert('Informe a chave de API Google Gemini antes de continuar.'); return; }
+  if(!pdfs[tipo]){ alert('Selecione um PDF antes de continuar.'); return; }
+
+  const btn = document.getElementById('btn-ler-'+tipo);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analisando…';
+  document.getElementById('prog-'+tipo+'-wrap').style.display = 'block';
+  setProg(tipo, 10, 'Enviando para a API…');
+
+  const prompt = tipo === 'rel' ? PROMPT_REL : PROMPT_ARP;
+
+  try {
+    setProg(tipo, 30, 'Processando documento…');
+
+    const model = document.getElementById('gemini-model').value;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+    const response = await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        contents:[{
+          parts:[
+            {inline_data:{mime_type:'application/pdf',data:pdfs[tipo]}},
+            {text:prompt}
+          ]
+        }],
+        generationConfig:{maxOutputTokens:8192,temperature:0,responseMimeType:'application/json'}
+      })
+    });
+
+    setProg(tipo, 75, 'Extraindo dados…');
+    if(!response.ok){ const e=await response.json(); throw new Error(e.error?.message||'Erro '+response.status); }
+
+    const data = await response.json();
+    const texto = data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    setProg(tipo, 90, 'Preenchendo campos…');
+
+    let json;
+    try{
+      // 1. Tentar parse direto
+      let raw = texto.trim();
+      // 2. Extrair conteúdo de bloco ```json ... ``` ou ``` ... ```
+      const blocoMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if(blocoMatch) raw = blocoMatch[1].trim();
+      // 3. Se ainda não for JSON puro, extrair o primeiro { ... } ou [ ... ]
+      if(!raw.startsWith('{') && !raw.startsWith('[')){
+        const objMatch = raw.match(/\{[\s\S]*\}/);
+        const arrMatch = raw.match(/\[[\s\S]*\]/);
+        if(objMatch) raw = objMatch[0];
+        else if(arrMatch) raw = arrMatch[0];
+      }
+      json = JSON.parse(raw);
+    } catch(e){
+      // 4. Último recurso: logar o texto recebido no console para diagnóstico
+      console.error('Texto recebido da IA:', texto);
+      throw new Error('A IA não retornou JSON válido. Resposta recebida: ' + texto.substring(0,200));
+    }
+
+    if(tipo === 'rel') aplicarRelatorio(json);
+    else               aplicarARP(json);
+
+    setProg(tipo,100,'Concluído!');
+    setTimeout(()=>{ document.getElementById('prog-'+tipo+'-wrap').style.display='none'; },1500);
+
+  } catch(err){
+    document.getElementById('prog-'+tipo+'-wrap').style.display='none';
+    const res = document.getElementById('res-'+tipo);
+    res.style.display = 'block';
+    res.innerHTML = '❌ <strong>Erro:</strong> '+err.message+' — Verifique a chave de API ou tente novamente.';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = tipo==='rel' ? '🤖 Ler com IA — extrair lances' : '🤖 Ler com IA — extrair dados';
+  }
+}
+
+// ── Aplicar dados do RELATÓRIO DE JULGAMENTO ──
+function aplicarRelatorio(json){
+  // Preencher campos de identificação que vierem
+  if(json.pregao)           setField('d_pregao', json.pregao);
+  if(json.uasg)             setField('d_uasg', json.uasg);
+  if(json.orgao_gerenciador)setField('d_gerenciador', json.orgao_gerenciador);
+  if(json.objeto)           setField('d_objeto', json.objeto);
+  if(json.item_numero != null){
+    const iNum = String(json.item_numero).trim().replace(/^item\s*/i,'').trim();
+    if(iNum) setField('d_item', 'Item ' + iNum);
+  }
+  if(json.grupo_numero != null && String(json.grupo_numero).toLowerCase() !== 'null' && String(json.grupo_numero).trim() !== ''){
+    const gNum = String(json.grupo_numero).trim().replace(/^grupo\s*/i,'').trim();
+    if(gNum) setField('d_grupo', 'Grupo ' + gNum);
+  }
+
+  // ── Q1: tipo de julgamento ──
+  if(json.julgamento_tipo){
+    const jt = String(json.julgamento_tipo).trim().toLowerCase();
+    const val = jt === 'item' ? 'item' : 'grupo';
+    sugerirResposta('q1', val);
+    document.getElementById('q1-ia-note').style.display = 'inline';
+  }
+
+  // ── Q2: proposta menor válida ──
+  const menorValida = json.proposta_menor_valida === true || String(json.proposta_menor_valida).toLowerCase() === 'true';
+  const menorFalsa  = json.proposta_menor_valida === false || String(json.proposta_menor_valida).toLowerCase() === 'false';
+  if(menorValida){
+    q2_confirmada_por_ia = true;
+    sugerirResposta('q2','existe');
+    document.getElementById('q2-ia-note').style.display = 'inline';
+    // Alerta detalhado
+    const alerta = document.getElementById('q2-alerta-ia');
+    alerta.style.display = 'flex';
+    alerta.className = 'inline-alert danger';
+    alerta.innerHTML = `<span>🚨</span><div><strong>IA identificou proposta válida com valor inferior no item!</strong><br>
+      Licitante: <strong>${json.proposta_menor_nome||'–'}</strong> · 
+      Lance: <strong>${fmtBRL(json.proposta_menor_valor)}</strong> · 
+      Situação: ${json.proposta_menor_situacao||'não adjudicada'}<br>
+      Vencedor do grupo (${json.vencedor_nome||'–'}): <strong>${fmtBRL(json.vencedor_lance_item)}</strong><br>
+      <span style="font-size:11px">Sobrepreço relativo: ${fmtBRL(diff(json.vencedor_lance_item, json.proposta_menor_valor))}/unidade</span>
+    </div>`;
+  } else if(menorFalsa){
+    q2_confirmada_por_ia = true;
+    sugerirResposta('q2','menor');
+    document.getElementById('q2-ia-note').style.display = 'inline';
+    const alerta = document.getElementById('q2-alerta-ia');
+    alerta.style.display = 'flex';
+    alerta.className = 'inline-alert success';
+    alerta.innerHTML = `<span>✅</span><div>Nenhuma proposta válida com valor inferior identificada para este item. O vencedor do grupo (${json.vencedor_nome||'–'}, ${fmtBRL(json.vencedor_lance_item)}) teve o menor lance válido no item.</div>`;
+  }
+
+  // Tabela de propostas
+  let tabelaHTML = '';
+  if(json.todas_propostas && json.todas_propostas.length){
+    tabelaHTML = '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px"><tr style="border-bottom:1px solid rgba(185,28,28,.2)"><th style="text-align:left;padding:3px 0;color:var(--red)">Licitante</th><th style="text-align:right;padding:3px 0;color:var(--red)">Lance unitário</th><th style="text-align:right;padding:3px 6px;color:var(--red)">Situação</th></tr>';
+    json.todas_propostas.forEach(p=>{
+      const isAdj = p.situacao && p.situacao.toLowerCase().includes('adjudicad');
+      const isDes = p.situacao && p.situacao.toLowerCase().includes('desclassif');
+      tabelaHTML += `<tr style="border-bottom:0.5px solid rgba(185,28,28,.15)">
+        <td style="padding:3px 0;${isAdj?'font-weight:600':''}">${p.fornecedor||p.cnpj||'–'}</td>
+        <td style="text-align:right;padding:3px 0;${isDes?'text-decoration:line-through;opacity:.5':''}">${fmtBRL(p.valor_unitario)}</td>
+        <td style="text-align:right;padding:3px 6px;font-size:10px;opacity:.8">${p.situacao||'–'}</td>
+      </tr>`;
+    });
+    tabelaHTML += '</table>';
+  }
+
+  const res = document.getElementById('res-rel');
+  res.style.display = 'block';
+  res.innerHTML = `✅ <strong>Relatório lido.</strong> Item ${json.item_numero||'–'} · ${json.item_descricao||json.objeto||''}
+    ${tabelaHTML}
+    ${json.observacoes ? '<div style="margin-top:6px;font-size:11px;opacity:.8">'+json.observacoes+'</div>' : ''}`;
+
+  document.getElementById('badge-auto-rel').style.display = 'inline-flex';
+  document.getElementById('badge-dados').style.display = 'inline-flex';
+}
+
+// ── Aplicar dados da ARP ──
+function aplicarARP(json){
+  if(json.processo)   setField('d_processo', json.processo);
+  if(json.objeto)     setField('d_objeto', json.objeto);
+  if(json.arp)        setField('d_arp', json.arp);
+  if(json.pregao)     setField('d_pregao', json.pregao);
+  if(json.uasg)       setField('d_uasg', json.uasg);
+  if(json.gerenciador)setField('d_gerenciador', json.gerenciador);
+
+  // Grupos e itens
+  let gruposHTML = '';
+  if(json.grupos && json.grupos.length){
+    gruposHTML = json.grupos.map(g=>
+      `<div style="margin-top:4px"><strong>${g.grupo}:</strong> ${Array.isArray(g.itens)?g.itens.join(', '):g.itens}</div>`
+    ).join('');
+    if(json.grupos.length===1){
+      const g0 = String(json.grupos[0].grupo||'').trim().replace(/^grupo\s*/i,'').trim();
+      if(g0) setField('d_grupo', 'Grupo ' + g0);
+    }
+  }
+
+  const res = document.getElementById('res-arp');
+  res.style.display = 'block';
+  res.innerHTML = `✅ <strong>ARP lida.</strong> ${json.arp||''} · Vigência: ${json.vigencia||'–'} · Vencedor: ${json.vencedor_nome||'–'}
+    ${gruposHTML}
+    ${json.observacoes ? '<div style="margin-top:6px;font-size:11px;opacity:.8">⚠️ '+json.observacoes+'</div>' : ''}`;
+
+  document.getElementById('badge-auto-arp').style.display = 'inline-flex';
+  document.getElementById('badge-dados').style.display = 'inline-flex';
+}
+
+// ── Helpers ──
+function setField(id, val){
+  const el = document.getElementById(id);
+  if(el && val && val !== 'null' && val !== null && String(val).trim() !== ''){
+    // Normalizar: trim + capitalização adequada por campo
+    let v = String(val).trim();
+    // Campos que devem ficar em maiúsculas (códigos, números)
+    // Campos com normalização especial
+    if(id === 'd_pregao'){ el.value = normalizarPregao(v)||v; el.classList.add('auto-filled'); return; }
+    const upper = ['d_uasg','d_arp'];
+    // Campos livres: manter como veio da IA mas garantir sem espaços duplos
+    v = v.replace(/\s+/g,' ');
+    if(upper.includes(id)) v = v.toUpperCase();
+    el.value = v;
+    el.classList.add('auto-filled');
+  }
+}
+
+function sugerirResposta(campo, valor){
+  const valorNorm = String(valor||'').trim().toLowerCase();
+  R[campo] = valorNorm;
+  document.querySelectorAll('#'+campo+' .radio-opt').forEach(o=>{
+    o.classList.remove('selected','ia-suggested');
+    const inp = o.querySelector('input[type=radio]');
+    if(inp && inp.value.toLowerCase() === valorNorm){
+      o.classList.add('selected','ia-suggested');
+      inp.checked = true;
+    }
+  });
+  atualizarBtn();
+}
+
+function fmtBRL(v){
+  const n = parseFloat(String(v).replace(/[^\d,\.]/g,'').replace(',','.'));
+  if(isNaN(n)) return v||'–';
+  return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function diff(a,b){
+  const na = parseFloat(String(a).replace(/[^\d,\.]/g,'').replace(',','.'));
+  const nb = parseFloat(String(b).replace(/[^\d,\.]/g,'').replace(',','.'));
+  if(isNaN(na)||isNaN(nb)) return '–';
+  return fmtBRL(Math.abs(na-nb));
+}
+
+// ── Seleção manual ──
+function sel(campo, valor, el){
+  R[campo] = valor;
+  if(campo === 'q2') q2_confirmada_por_ia = false; // seleção manual sempre zera confirmação da IA
+  document.querySelectorAll('#'+campo+' .radio-opt').forEach(o=>o.classList.remove('selected','ia-suggested'));
+  el.classList.add('selected');
+  el.querySelector('input[type=radio]').checked = true;
+  atualizarBtn();
+}
+
+function atualizarBtn(){
+  document.getElementById('btn-analisar').disabled = !Object.values(R).every(v=>v!==null);
+}
+
+// ── Reset ──
+function resetar(){
+  Object.keys(R).forEach(k=>R[k]=null);
+  pdfs.rel = null; pdfs.arp = null;
+  q2_confirmada_por_ia = false;
+  document.querySelectorAll('.radio-opt').forEach(o=>o.classList.remove('selected','ia-suggested'));
+  document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
+  ['d_processo','d_objeto','d_arp','d_pregao','d_uasg','d_gerenciador','d_grupo','d_item'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.value='';el.classList.remove('auto-filled');}
+  });
+  ['file-rel','file-arp'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['fn-rel','fn-arp'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['res-rel','res-arp'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['btn-ler-rel','btn-ler-arp'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=true; });
+  ['q1-ia-note','q2-ia-note','q2-alerta-ia'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['badge-auto-rel','badge-auto-arp','badge-dados'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  document.getElementById('btn-analisar').disabled = true;
+  document.getElementById('resultado').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Dados identificação ──
+function normalizarPregao(v){
+  const s = String(v||'').trim();
+  if(!s) return '';
+  // Remover qualquer texto prefix (PE nº, Pregão, PE, nº, etc.) — manter só números e /
+  const clean = s.replace(/[^0-9\/]/g,'');
+  // Garantir formato NNNNN/AAAA — se não tiver barra, não alterar
+  if(!clean.includes('/')) return clean;
+  const parts = clean.split('/');
+  const num  = parts[0].replace(/^0+(?=\d)/, ''); // remover zeros à esquerda opcionalmente
+  const ano  = parts[1];
+  return num + '/' + ano;
+}
+
+function normalizarItem(v){
+  const s = String(v||'').trim();
+  if(!s) return '';
+  // Se for só número (ex: "6") ou com prefixo (ex: "item 6", "Item6", "ITEM 6") → "Item 6"
+  const m = s.match(/^(?:item\s*)?([\d]+(?:[\s\-\.][\d]+)*)$/i);
+  if(m) return 'Item ' + m[1].trim();
+  // Se já vier formatado com texto além de número, manter mas garantir capitalização
+  if(s.toLowerCase().startsWith('item')) return 'Item ' + s.replace(/^item\s*/i,'').trim();
+  return s;
+}
+
+function normalizarGrupo(v){
+  const s = String(v||'').trim();
+  if(!s) return '';
+  const m = s.match(/^(?:grupo\s*|lote\s*)?([\d]+(?:[\s\-\.][\d]+)*)$/i);
+  if(m) return 'Grupo ' + m[1].trim();
+  if(s.toLowerCase().startsWith('grupo')) return 'Grupo ' + s.replace(/^grupo\s*/i,'').trim();
+  if(s.toLowerCase().startsWith('lote'))  return 'Lote '  + s.replace(/^lote\s*/i,'').trim();
+  return s;
+}
+
+function getDados(){
+  const itemRaw  = document.getElementById('d_item').value.trim();
+  const grupoRaw = document.getElementById('d_grupo').value.trim();
+  return {
+    processo:    document.getElementById('d_processo').value.trim()||'(não informado)',
+    objeto:      document.getElementById('d_objeto').value.trim()||'(não informado)',
+    arp:         document.getElementById('d_arp').value.trim()||'(não informado)',
+    pregao:      document.getElementById('d_pregao').value.trim()||'(não informado)',
+    uasg:        document.getElementById('d_uasg').value.trim()||'(não informado)',
+    gerenciador: document.getElementById('d_gerenciador').value.trim()||'(não informado)',
+    grupo:       normalizarGrupo(grupoRaw)||'(não informado)',
+    item:        normalizarItem(itemRaw)||'(não informado)',
+  };
+}
+
+// ── Análise jurídica ──
+function analisar(){
+  const {q1,q2,q3,q4} = R;
+  const dados = getDados();
+  let tipo,icone,titulo,corpo,fundamentos,chips,recomendacao;
+
+  // ── TRAVA DE SEGURANÇA: q1=grupo + q2=menor sem IA confirmar → bloquear ──
+  if(q1==='grupo' && q2==='menor' && !q2_confirmada_por_ia){
+    tipo='amarelo';icone='⚠️';titulo='Confirmação necessária — faça upload do relatório de julgamento';
+    corpo='Você indicou manualmente que o vencedor do grupo tinha o menor preço unitário no item, mas essa afirmação não foi verificada pelo sistema a partir do documento oficial.\n\nEsta é a verificação mais crítica da análise (Acórdão 1650/2020-TCU-Plenário): um equívoco aqui pode levar à adesão inviável, com risco de responsabilização do ordenador de despesas e pareceristas.\n\nPara uma análise segura, faça o upload do Relatório de Julgamento por item (disponível no ComprasGov/PNCP) e clique em "Ler com IA". O sistema verificará automaticamente se existe proposta válida com valor inferior.';
+    recomendacao='Obter no ComprasGov/PNCP o arquivo "relatorio-julg-hab-[UASG][Pregão]-item-N.pdf", fazer o upload no bloco vermelho acima e clicar em "Ler com IA". O sistema confirmará automaticamente se o vencedor do grupo tinha ou não o menor lance no item pretendido.';
+    fundamentos=[
+      {t:'Acórdão 1650/2020-TCU-Plenário',d:'A verificação documental da posição do vencedor no item é condição prévia obrigatória — não basta a declaração do agente sem respaldo no termo de julgamento.'},
+      {t:'Art. 86, §2º, II — Lei 14.133/2021',d:'O ônus da prova de vantajosidade recai sobre o órgão aderente, devendo ser demonstrado com documentação.'}
+    ];
+    chips=[{l:'Verificação documental obrigatória',c:'warning'},{l:'Faça upload do relatório de julgamento',c:'warning'}];
+
+  } else if(q1==='item'){
+    tipo='verde';icone='✅';titulo='Estrutura favorável — licitação julgada por item unitário';
+    corpo='Como a licitação foi julgada por item unitário (e não por preço global de grupo), a restrição jurisprudencial do TCU para adesão isolada a grupo não se aplica a este caso. O preço registrado na ARP reflete o menor lance válido apurado para aquele objeto.\n\nVerifique as condições restantes de pesquisa de preços e autorização do gerenciador antes de formalizar a adesão.';
+    recomendacao='Prossiga com a verificação de compatibilidade de preços (art. 86, §2º, II) e obtenção de autorização formal do gerenciador.';
+    fundamentos=[{t:'Acórdão 1650/2020-TCU-Plenário',d:'A restrição à adesão isolada aplica-se apenas a licitações julgadas por preço global de grupo/lote.'}];
+    chips=[{l:'Sem restrição de grupo',c:'success'},{l:'Verifique pesquisa de preços',c:'info'}];
+
+  } else if(q1==='grupo' && q2==='existe'){
+    tipo='vermelho';icone='🚫';titulo='Adesão inviável — existe proposta válida com valor inferior para o item';
+    corpo='Esta é a situação vedada pela jurisprudência consolidada do TCU. O vencedor do grupo não ofertou o menor preço unitário para o item pretendido — outro licitante apresentou proposta válida com valor inferior naquele item específico.\n\nAderir nessas condições:\n• Viola o princípio da economicidade (art. 37 CF/88)\n• Contraria o art. 86, §2º, II da Lei 14.133/2021\n• Expõe o ordenador de despesas e pareceristas a apontamentos da CGU e do TCU (Quadro 296 — Manual TCU)';
+    recomendacao='ALTERNATIVA A — Buscar outra ARP gerenciada por órgão federal cujo item isolado apresente preço comprovadamente compatível com a menor cotação de mercado.\n\nALTERNATIVA B — Não havendo outra ARP vantajosa, elaborar/revisar o Termo de Referência e instaurar licitação própria na modalidade Pregão Eletrônico (Lei 14.133/2021), com pesquisa de preços atualizada conforme IN SEGES/ME nº 65/2021.';
+    fundamentos=[
+      {t:'Acórdão 1650/2020-TCU-Plenário',d:'Adesão a item isolado de grupo só é admitida se o preço unitário do vencedor foi o menor lance válido na disputa específica daquele item.'},
+      {t:'Acórdão 1347/2018-TCU-Plenário',d:'Confirma a vedação. Citado no Manual de Licitações e Contratos do TCU, 5ª Ed., p. 677.'},
+      {t:'Art. 86, §2º, II — Lei 14.133/2021',d:'Exige demonstração inequívoca de vantajosidade e compatibilidade com o mercado.'},
+      {t:'Quadro 296 — Manual TCU (Riscos SRP)',d:'Risco de aquisição antieconômica com sobrepreço relativo e responsabilização dos agentes públicos.'}
+    ];
+    chips=[{l:'Adesão INVIÁVEL',c:'danger'},{l:'Viola Acórdão TCU 1650/2020',c:'danger'},{l:'Viola art. 86 §2º II',c:'danger'},{l:'Risco CGU/TCU',c:'danger'}];
+
+  } else if(q1==='grupo' && q2==='naosei'){
+    tipo='amarelo';icone='⚠️';titulo='Ação obrigatória — consulte o relatório de julgamento por item';
+    corpo='É imprescindível verificar o Relatório de Julgamento do item antes de qualquer decisão. A existência de proposta válida com valor inferior tornaria a adesão juridicamente inviável, com risco de responsabilização pessoal do ordenador de despesas e pareceristas.\n\nFaça o upload do Relatório de Julgamento na seção acima para que a IA verifique automaticamente.';
+    recomendacao='Obter no ComprasGov/PNCP o Relatório de Julgamento por item (Consulta Pública → Pregão → item pretendido → "Relatório de Julgamento") e fazer o upload neste verificador.';
+    fundamentos=[
+      {t:'Acórdão 1650/2020-TCU-Plenário',d:'A verificação da posição do vencedor no item é condição prévia obrigatória para a adesão isolada a grupo.'},
+      {t:'Art. 86, §2º, II — Lei 14.133/2021',d:'O ônus de demonstrar a vantajosidade recai sobre o órgão aderente.'}
+    ];
+    chips=[{l:'Informação faltante',c:'warning'},{l:'Obter relatório de julgamento',c:'warning'}];
+
+  } else if(q3==='nao'){
+    tipo='vermelho';icone='🚫';titulo='Adesão inviável — preço da ARP incompatível com o mercado';
+    corpo='Mesmo que o vencedor do grupo detenha o menor preço unitário para o item, a pesquisa de preços indica que o valor registrado na ARP está acima dos praticados atualmente no mercado. Isso viola o art. 86, §2º, II da Lei 14.133/2021.';
+    recomendacao='Buscar outra ARP cujo preço seja compatível com o mercado, ou instaurar licitação própria com pesquisa de preços atualizada (IN SEGES/ME 65/2021).';
+    fundamentos=[{t:'Art. 86, §2º, II — Lei 14.133/2021',d:'Exige que os valores da ARP sejam compatíveis com os praticados no mercado.'},{t:'Quadro 296 — Manual TCU',d:'Risco de sobrepreço relativo em adesões a ARPs.'}];
+    chips=[{l:'Sobrepreço identificado',c:'danger'},{l:'Viola art. 86 §2º II',c:'danger'}];
+
+  } else if(q3==='pendente'){
+    tipo='amarelo';icone='⚠️';titulo='Pesquisa de preços obrigatória — requisito legal não atendido';
+    corpo='A pesquisa de preços atualizada é condição sine qua non para a adesão (art. 86, §2º, II — Lei 14.133/2021). Sem essa demonstração formal nos autos, o processo não deve avançar.';
+    recomendacao='Realizar pesquisa de preços conforme IN SEGES/ME nº 65/2021 (PNCP, painel de preços, fornecedores, atas anteriores). Documentar nos autos.';
+    fundamentos=[{t:'Art. 86, §2º, II — Lei 14.133/2021',d:'Demonstração inequívoca de vantajosidade é requisito legal para a adesão.'},{t:'IN SEGES/ME nº 65/2021',d:'Disciplina o procedimento de pesquisa de preços para contratações públicas.'}];
+    chips=[{l:'Pesquisa pendente',c:'warning'},{l:'Requisito legal não atendido',c:'warning'}];
+
+  } else if(q4==='nao'){
+    tipo='vermelho';icone='🚫';titulo='Adesão inviável — autorização negada ou saldo esgotado';
+    corpo='A adesão não pode prosseguir. O gerenciador negou a autorização ou o saldo disponível na ARP é insuficiente para o quantitativo pretendido.';
+    recomendacao='Encaminhar à área demandante para avaliação de alternativas: busca de outra ARP vantajosa ou licitação própria.';
+    fundamentos=[{t:'Art. 86 — Lei 14.133/2021',d:'A adesão depende de concordância do fornecedor e anuência do órgão gerenciador.'}];
+    chips=[{l:'Requisito procedimental não atendido',c:'danger'}];
+
+  } else if(q4==='pendente'){
+    tipo='amarelo';icone='⚠️';titulo='Consulta ao gerenciador pendente';
+    corpo='Antes de formalizar a adesão, é necessário obter a anuência do órgão gerenciador da ARP (UASG '+dados.uasg+') e confirmar o saldo disponível para o quantitativo pretendido.';
+    recomendacao='Encaminhar ofício ou consulta formal ao gerenciador solicitando autorização e informando o quantitativo pretendido. Aguardar resposta antes de prosseguir.';
+    fundamentos=[{t:'Art. 86 — Lei 14.133/2021',d:'A adesão por órgão não participante depende de procedimento formal junto ao gerenciador.'}];
+    chips=[{l:'Ação pendente',c:'warning'}];
+
+  } else {
+    tipo='verde';icone='✅';titulo='Condições favoráveis — adesão aparentemente viável';
+    corpo='Com base nas informações fornecidas, os principais critérios jurídicos e jurisprudenciais foram atendidos:\n\n• O vencedor do grupo foi o detentor do menor preço unitário para o item (Acórdãos TCU 1650/2020 e 1347/2018);\n• A pesquisa de preços confirma compatibilidade com o mercado (art. 86, §2º, II);\n• O órgão gerenciador autorizou a adesão dentro dos limites disponíveis.';
+    recomendacao='Formalizar a pesquisa de preços nos autos, obter declaração do fornecedor de manutenção das condições e confirmação do gerenciador. Encaminhar para análise jurídica e manifestação do ordenador antes do empenho.';
+    fundamentos=[
+      {t:'Acórdão 1650/2020-TCU-Plenário',d:'Condição de menor lance para o item: atendida conforme informações fornecidas.'},
+      {t:'Art. 86, §2º, II — Lei 14.133/2021',d:'Vantajosidade demonstrada pela pesquisa de preços formalizada nos autos.'}
+    ];
+    chips=[{l:'Critério TCU atendido',c:'success'},{l:'Compatibilidade confirmada',c:'success'},{l:'Autorização obtida',c:'success'}];
+  }
+
+  const agora = new Date().toLocaleString('pt-BR');
+  const chipsHTML = chips.map(c=>`<span class="chip ${c.c}">${c.l}</span>`).join('');
+  const fundHTML = fundamentos.map(f=>`<div class="fund-item"><strong>${f.t}</strong><span>${f.d}</span></div>`).join('');
+  const corpoHTML = corpo.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+  const recHTML = recomendacao.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+
+  const respostasTexto={
+    q1:{grupo:'Julgamento por preço global de grupo/lote',item:'Julgamento por item unitário'},
+    q2:{menor:'Vencedor do grupo tinha o menor preço no item',existe:'Existe proposta válida com valor inferior no item',naosei:'Não verificado — relatório de julgamento não consultado'},
+    q3:{sim:'Pesquisa confirma vantajosidade',nao:'Preço acima do mercado',pendente:'Pesquisa não realizada'},
+    q4:{sim:'Autorização obtida e saldo confirmado',nao:'Autorização negada ou saldo esgotado',pendente:'Consulta ao gerenciador pendente'}
+  };
+
+  document.getElementById('result-card-area').innerHTML=`
+    <div class="result-card ${tipo}">
+      <div class="r-header"><span class="r-icon">${icone}</span><span class="r-title">${titulo}</span></div>
+      <div class="r-body">${corpoHTML}</div>
+      <div class="chip-row">${chipsHTML}</div>
+      <div class="fundamentos"><h4>Fundamentação jurídica</h4>${fundHTML}</div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)">
+        <p style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Recomendação</p>
+        <p style="font-size:13px;line-height:1.65">${recHTML}</p>
+      </div>
+    </div>`;
+
+  document.getElementById('relatorio-area').innerHTML=`
+    <div class="relatorio-card">
+      <div class="relatorio-header">📋 Relatório de análise — ${agora}</div>
+      <div class="relatorio-body">
+        <table class="rel-table">
+          <tr><td>Processo IFMA</td><td>${dados.processo}</td></tr>
+          <tr><td>Objeto</td><td>${dados.objeto}</td></tr>
+          <tr><td>ARP nº</td><td>${dados.arp}</td></tr>
+          <tr><td>Pregão / Modalidade</td><td>${dados.pregao}</td></tr>
+          <tr><td>UASG Gerenciadora</td><td>${dados.uasg}</td></tr>
+          <tr><td>Órgão gerenciador</td><td>${dados.gerenciador}</td></tr>
+          <tr><td>Grupo / Lote</td><td>${dados.grupo}</td></tr>
+          <tr><td>Item pretendido</td><td>${dados.item}</td></tr>
+        </table>
+        <hr class="div">
+        <table class="rel-table">
+          <tr><td>1. Estrutura da licitação</td><td>${respostasTexto.q1[R.q1]||'–'}</td></tr>
+          <tr><td>2. Posição do vencedor no item</td><td>${respostasTexto.q2[R.q2]||'–'}</td></tr>
+          <tr><td>3. Compatibilidade com o mercado</td><td>${respostasTexto.q3[R.q3]||'–'}</td></tr>
+          <tr><td>4. Autorização do gerenciador</td><td>${respostasTexto.q4[R.q4]||'–'}</td></tr>
+        </table>
+        <hr class="div">
+        <p style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:8px">${icone} ${titulo}</p>
+        <p style="font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+          Verificação gerada pelo sistema CLC/PROAD-IFMA com base na Lei 14.133/2021,
+          Acórdãos TCU 1650/2020 e 1347/2018-Plenário e Manual TCU 5ª Ed., p. 677.
+          Este relatório é de natureza informativa e não substitui análise jurídica formal.
+        </p>
+      </div>
+    </div>`;
+
+  document.getElementById('resultado').style.display='block';
+  document.getElementById('resultado').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
